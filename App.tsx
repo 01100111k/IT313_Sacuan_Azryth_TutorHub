@@ -1,10 +1,18 @@
-import { StatusBar } from 'expo-status-bar';
-import { StyleSheet, Text, View } from 'react-native';
+import { StatusBar } from "expo-status-bar";
+import { Alert, View, StyleSheet } from "react-native";
+
+import SessionCard from "./src/components/SessionCard";
+import { sessions } from "./src/data/sessions";
 
 export default function App() {
   return (
     <View style={styles.container}>
-      <Text>Open up App.tsx to start working on your app!</Text>
+      <SessionCard
+        session={sessions[0]}
+        booked={true}
+        onPress={() => Alert.alert("Session selected")}
+      />
+
       <StatusBar style="auto" />
     </View>
   );
@@ -13,8 +21,8 @@ export default function App() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#fff',
-    alignItems: 'center',
-    justifyContent: 'center',
+    backgroundColor: "#F5F7FB",
+    paddingTop: 60,
+    paddingHorizontal: 16,
   },
 });
