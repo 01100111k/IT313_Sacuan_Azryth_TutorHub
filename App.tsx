@@ -1,11 +1,11 @@
 import { StatusBar } from "expo-status-bar";
-import SessionsScreen from "./src/screens/SessionsScreen";
+import RootNavigator from "./src/navigation/RootNavigator";
 
 export default function App() {
   return (
     <>
-      <SessionsScreen />
-      <StatusBar style="dark" />
+      <RootNavigator />
+      <StatusBar style="auto" />
     </>
   );
 }

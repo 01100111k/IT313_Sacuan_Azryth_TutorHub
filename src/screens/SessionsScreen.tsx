@@ -2,7 +2,6 @@
 import { useState } from "react";
 
 import {
-  Alert,
   FlatList,
   Pressable,
   StyleSheet,
@@ -11,10 +10,25 @@ import {
   View,
 } from "react-native";
 
+import type { CompositeScreenProps } from "@react-navigation/native";
+import type { BottomTabScreenProps } from "@react-navigation/bottom-tabs";
+import type { NativeStackScreenProps } from "@react-navigation/native-stack";
+
 import SessionCard from "../components/SessionCard";
 import { sessions } from "../data/sessions";
+
 import { filterSessions } from "../utils/filterSessions";
 import type { CategoryFilter } from "../utils/filterSessions";
+
+import type {
+  MainTabParamList,
+  RootStackParamList,
+} from "../navigation/types";
+
+type Props = CompositeScreenProps<
+  BottomTabScreenProps<MainTabParamList, "Sessions">,
+  NativeStackScreenProps<RootStackParamList>
+>;
 
 const categories: CategoryFilter[] = [
   "All",
@@ -25,8 +39,11 @@ const categories: CategoryFilter[] = [
   "Business",
 ];
 
-export default function SessionsScreen() {
+export default function SessionsScreen({
+  navigation,
+}: Props) {
   const [search, setSearch] = useState("");
+
   const [category, setCategory] =
     useState<CategoryFilter>("All");
 
@@ -78,7 +95,8 @@ export default function SessionsScreen() {
             <Text
               style={[
                 styles.chipText,
-                category === item && styles.activeChipText,
+                category === item &&
+                  styles.activeChipText,
               ]}
             >
               {item}
@@ -94,7 +112,11 @@ export default function SessionsScreen() {
           <SessionCard
             session={item}
             booked={false}
-            onPress={() => Alert.alert(item.subject)}
+            onPress={() =>
+              navigation.navigate("SessionDetails", {
+                sessionId: item.id,
+              })
+            }
           />
         )}
         ListHeaderComponent={
