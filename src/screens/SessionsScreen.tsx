@@ -1,9 +1,8 @@
 
-import { useState } from "react";
-
 import {
   ActivityIndicator,
   FlatList,
+  Pressable,
   StyleSheet,
   Text,
   TextInput,
@@ -17,6 +16,7 @@ import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import FilterChip from "@/components/FilterChip";
 import SessionCard from "@/components/SessionCard";
 import { useSessions } from "@/hooks/useSessions";
+import { useFilterStore } from "@/store/useFilterStore";
 
 import { filterSessions } from "@/utils/filterSessions";
 import type { CategoryFilter } from "@/utils/filterSessions";
@@ -43,10 +43,13 @@ const categories: CategoryFilter[] = [
 export default function SessionsScreen({
   navigation,
 }: Props) {
-  const [search, setSearch] = useState("");
+  const search = useFilterStore((state) => state.search);
+  const category = useFilterStore((state) => state.category);
+  const setSearch = useFilterStore((state) => state.setSearch);
+  const setCategory = useFilterStore((state) => state.setCategory);
+  const clear = useFilterStore((state) => state.clear);
 
-  const [category, setCategory] =
-    useState<CategoryFilter>("All");
+  const hasFilter = search !== "" || category !== "All";
 
   const { sessions, isLoading, isRefetching, isError, refetch } =
     useSessions();
@@ -102,9 +105,21 @@ export default function SessionsScreen({
           />
         )}
         ListHeaderComponent={
-          <Text style={styles.count}>
-            {filteredSessions.length} sessions available
-          </Text>
+          <View style={styles.listHeader}>
+            <Text style={styles.count}>
+              {filteredSessions.length} sessions available
+            </Text>
+
+            {hasFilter && (
+              <Pressable
+                accessibilityRole="button"
+                onPress={clear}
+                hitSlop={12}
+              >
+                <Text style={styles.clearText}>Clear</Text>
+              </Pressable>
+            )}
+          </View>
         }
         ListEmptyComponent={
           <View style={styles.emptyContainer}>
@@ -178,11 +193,23 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
 
+  listHeader: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginBottom: 12,
+  },
+
   count: {
     fontSize: 14,
     fontWeight: "600",
     color: "#475569",
-    marginBottom: 12,
+  },
+
+  clearText: {
+    fontSize: 14,
+    fontWeight: "600",
+    color: "#2563EB",
   },
 
   separator: {
