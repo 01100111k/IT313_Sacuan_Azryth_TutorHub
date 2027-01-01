@@ -1,5 +1,8 @@
 
+import { useLayoutEffect } from "react";
+
 import {
+  ActivityIndicator,
   View,
   Text,
   ScrollView,
@@ -12,7 +15,7 @@ import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import type { RootStackParamList } from "@/navigation/types";
 
 import PrimaryButton from "@/components/PrimaryButton";
-import { sessions } from "@/data/sessions";
+import { useSession } from "@/hooks/useSession";
 
 type Props = NativeStackScreenProps<
   RootStackParamList,
@@ -25,9 +28,23 @@ export default function SessionDetailsScreen({
 }: Props) {
   const { sessionId } = route.params;
 
-  const session = sessions.find(
-    (item) => item.id === sessionId
-  );
+  const { session, isLoading, isError } = useSession(sessionId);
+
+  const subject = session?.subject;
+
+  useLayoutEffect(() => {
+    if (subject) {
+      navigation.setOptions({ title: subject });
+    }
+  }, [navigation, subject]);
+
+  if (isLoading) {
+    return (
+      <View style={styles.emptyContainer}>
+        <ActivityIndicator size="large" color="#172554" />
+      </View>
+    );
+  }
 
   if (!session) {
     return (
@@ -39,7 +56,9 @@ export default function SessionDetailsScreen({
         />
 
         <Text style={styles.emptyText}>
-          Session not found.
+          {isError
+            ? "Could not load this session."
+            : "Session not found."}
         </Text>
       </View>
     );

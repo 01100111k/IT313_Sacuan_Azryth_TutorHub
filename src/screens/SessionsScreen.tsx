@@ -2,6 +2,7 @@
 import { useState } from "react";
 
 import {
+  ActivityIndicator,
   FlatList,
   StyleSheet,
   Text,
@@ -15,7 +16,7 @@ import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 
 import FilterChip from "@/components/FilterChip";
 import SessionCard from "@/components/SessionCard";
-import { sessions } from "@/data/sessions";
+import { useSessions } from "@/hooks/useSessions";
 
 import { filterSessions } from "@/utils/filterSessions";
 import type { CategoryFilter } from "@/utils/filterSessions";
@@ -47,21 +48,14 @@ export default function SessionsScreen({
   const [category, setCategory] =
     useState<CategoryFilter>("All");
 
-  const [refreshing, setRefreshing] = useState(false);
+  const { sessions, isLoading, isRefetching, isError, refetch } =
+    useSessions();
 
   const filteredSessions = filterSessions(
     sessions,
     search,
     category
   );
-
-  function handleRefresh() {
-    setRefreshing(true);
-
-    setTimeout(() => {
-      setRefreshing(false);
-    }, 500);
-  }
 
   return (
     <View style={styles.container}>
@@ -114,16 +108,22 @@ export default function SessionsScreen({
         }
         ListEmptyComponent={
           <View style={styles.emptyContainer}>
-            <Text style={styles.emptyText}>
-              No sessions match your search.
-            </Text>
+            {isLoading ? (
+              <ActivityIndicator size="large" color="#172554" />
+            ) : (
+              <Text style={styles.emptyText}>
+                {isError
+                  ? "Could not load the sessions."
+                  : "No sessions match your search."}
+              </Text>
+            )}
           </View>
         }
         ItemSeparatorComponent={() => (
           <View style={styles.separator} />
         )}
-        refreshing={refreshing}
-        onRefresh={handleRefresh}
+        refreshing={isRefetching}
+        onRefresh={refetch}
         contentContainerStyle={styles.listContent}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"

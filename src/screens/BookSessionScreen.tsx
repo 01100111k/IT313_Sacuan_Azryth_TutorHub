@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useLayoutEffect, useState } from "react";
 
 import {
+  ActivityIndicator,
   Alert,
   KeyboardAvoidingView,
   Platform,
@@ -21,7 +22,7 @@ import type { RootStackParamList } from "@/navigation/types";
 
 import FormField from "@/components/FormField";
 import PrimaryButton from "@/components/PrimaryButton";
-import { sessions } from "@/data/sessions";
+import { useSession } from "@/hooks/useSession";
 import { validateBooking } from "@/utils/validateBooking";
 import type { BookingFormErrors } from "@/utils/validateBooking";
 
@@ -40,12 +41,30 @@ export default function BookSessionScreen({ navigation, route }: Props) {
   const headerHeight = useHeaderHeight();
   const insets = useSafeAreaInsets();
 
-  const session = sessions.find((item) => item.id === sessionId);
+  const { session, isLoading, isError } = useSession(sessionId);
+
+  const title = session ? `Book ${session.subject}` : "Book Session";
+
+  useLayoutEffect(() => {
+    navigation.setOptions({ title });
+  }, [navigation, title]);
+
+  if (isLoading) {
+    return (
+      <View style={styles.emptyContainer}>
+        <ActivityIndicator size="large" color="#172554" />
+      </View>
+    );
+  }
 
   if (!session) {
     return (
       <View style={styles.emptyContainer}>
-        <Text style={styles.details}>Session not found.</Text>
+        <Text style={styles.details}>
+          {isError
+            ? "Could not load this session."
+            : "Session not found."}
+        </Text>
       </View>
     );
   }

@@ -9,7 +9,6 @@ import SessionDetailsScreen from "@/screens/SessionDetailsScreen";
 import BookSessionScreen from "@/screens/BookSessionScreen";
 
 import type { RootStackParamList } from "@/navigation/types";
-import { sessions } from "@/data/sessions";
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
@@ -42,39 +41,27 @@ export default function RootNavigator() {
         <Stack.Screen
           name="SessionDetails"
           component={SessionDetailsScreen}
-          options={({ route }) => ({
-            title:
-              sessions.find(
-                (item) =>
-                  item.id === route.params.sessionId
-              )?.subject ?? "Session Details",
-          })}
+          options={{ title: "Session Details" }}
         />
 
         <Stack.Screen
           name="BookSession"
           component={BookSessionScreen}
-          options={({ route, navigation }) => {
-            const subject = sessions.find(
-              (item) => item.id === route.params.sessionId
-            )?.subject;
-
-            return {
-              presentation: "modal",
-              title: subject ? `Book ${subject}` : "Book Session",
-              headerLeft: () => (
-                <Pressable
-                  onPress={() => navigation.goBack()}
-                  accessibilityRole="button"
-                  accessibilityLabel="Close"
-                  hitSlop={12}
-                  style={{ marginRight: 16 }}
-                >
-                  <Ionicons name="close" size={24} color="#FFFFFF" />
-                </Pressable>
-              ),
-            };
-          }}
+          options={({ navigation }) => ({
+            presentation: "modal",
+            title: "Book Session",
+            headerLeft: () => (
+              <Pressable
+                onPress={() => navigation.goBack()}
+                accessibilityRole="button"
+                accessibilityLabel="Close"
+                hitSlop={12}
+                style={{ marginRight: 16 }}
+              >
+                <Ionicons name="close" size={24} color="#FFFFFF" />
+              </Pressable>
+            ),
+          })}
         />
       </Stack.Navigator>
     </NavigationContainer>
