@@ -2,6 +2,7 @@
 import {
   View,
   Text,
+  Pressable,
   ScrollView,
   StyleSheet,
 } from "react-native";
@@ -20,6 +21,7 @@ type Props = NativeStackScreenProps<
 
 export default function SessionDetailsScreen({
   route,
+  navigation,
 }: Props) {
   const { sessionId } = route.params;
 
@@ -165,6 +167,21 @@ export default function SessionDetailsScreen({
           </View>
         </View>
       </View>
+
+      <Pressable
+        accessibilityRole="button"
+        onPress={() =>
+          navigation.navigate("BookSession", { sessionId })
+        }
+        style={({ pressed }) => [
+          styles.bookButton,
+          pressed && styles.pressed,
+        ]}
+      >
+        <Text style={styles.bookButtonText}>
+          Book this session
+        </Text>
+      </Pressable>
     </ScrollView>
   );
 }
@@ -262,6 +279,23 @@ const styles = StyleSheet.create({
     fontSize: 15,
     fontWeight: "500",
     color: "#172554",
+  },
+
+  bookButton: {
+    backgroundColor: "#172554",
+    borderRadius: 12,
+    paddingVertical: 16,
+    alignItems: "center",
+  },
+
+  pressed: {
+    opacity: 0.75,
+  },
+
+  bookButtonText: {
+    fontSize: 16,
+    fontWeight: "bold",
+    color: "#FFFFFF",
   },
 
   emptyContainer: {

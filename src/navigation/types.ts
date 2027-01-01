@@ -3,6 +3,9 @@ export type RootStackParamList = {
     SessionDetails: {
         sessionId: number;
     };
+    BookSession: {
+        sessionId: number;
+    };
 };
 
 export type MainTabParamList = {
