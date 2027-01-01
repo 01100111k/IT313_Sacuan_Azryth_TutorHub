@@ -1,4 +1,7 @@
 import * as ImagePicker from "expo-image-picker";
+import * as Location from "expo-location";
+
+import type { Coordinates } from "@/utils/distance";
 
 // "blocked" means the system will not ask again, so only Settings can help.
 export type PermissionRefusal = "denied" | "blocked";
@@ -6,6 +9,10 @@ export type PermissionRefusal = "denied" | "blocked";
 export type PhotoResult =
   | { status: "success"; uri: string }
   | { status: "canceled" }
+  | { status: PermissionRefusal };
+
+export type PositionResult =
+  | { status: "success"; position: Coordinates }
   | { status: PermissionRefusal };
 
 const photoOptions: ImagePicker.ImagePickerOptions = {
@@ -42,4 +49,21 @@ export async function takePhoto(): Promise<PhotoResult> {
   }
 
   return toPhotoResult(await ImagePicker.launchCameraAsync(photoOptions));
+}
+
+export async function getPosition(): Promise<PositionResult> {
+  const permission = await Location.requestForegroundPermissionsAsync();
+
+  if (!permission.granted) {
+    return { status: getRefusal(permission) };
+  }
+
+  const { coords } = await Location.getCurrentPositionAsync({
+    accuracy: Location.Accuracy.High,
+  });
+
+  return {
+    status: "success",
+    position: { lat: coords.latitude, lng: coords.longitude },
+  };
 }

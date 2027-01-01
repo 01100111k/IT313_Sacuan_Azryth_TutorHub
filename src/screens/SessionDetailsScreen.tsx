@@ -15,6 +15,7 @@ import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import type { RootStackParamList } from "@/navigation/types";
 
 import PrimaryButton from "@/components/PrimaryButton";
+import { useCheckIn } from "@/hooks/useCheckIn";
 import { useReminder } from "@/hooks/useReminder";
 import { useSession } from "@/hooks/useSession";
 
@@ -31,6 +32,7 @@ export default function SessionDetailsScreen({
 
   const { session, isLoading, isError } = useSession(sessionId);
   const reminder = useReminder(sessionId);
+  const checkIn = useCheckIn();
 
   const subject = session?.subject;
 
@@ -201,6 +203,16 @@ export default function SessionDetailsScreen({
         onPress={() => reminder.toggle(session)}
         disabled={reminder.isPending}
       />
+
+      <PrimaryButton
+        title={checkIn.isPending ? "Checking location..." : "Check in"}
+        onPress={() => checkIn.checkIn(session)}
+        disabled={checkIn.isPending}
+      />
+
+      {checkIn.message && (
+        <Text style={styles.notice}>{checkIn.message}</Text>
+      )}
     </ScrollView>
   );
 }
@@ -298,6 +310,15 @@ const styles = StyleSheet.create({
     fontSize: 15,
     fontWeight: "500",
     color: "#172554",
+  },
+
+  notice: {
+    backgroundColor: "#FEF3C7",
+    borderRadius: 12,
+    padding: 12,
+    fontSize: 14,
+    color: "#92400E",
+    textAlign: "center",
   },
 
   emptyContainer: {

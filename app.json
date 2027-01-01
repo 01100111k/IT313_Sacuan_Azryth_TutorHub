@@ -29,6 +29,15 @@
           "cameraPermission": "TutorHub uses the camera to take your profile picture.",
           "microphonePermission": false
         }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "TutorHub checks that you are near the room when you check in.",
+          "locationAlwaysAndWhenInUsePermission": false,
+          "locationAlwaysPermission": false,
+          "motionUsagePermission": false
+        }
       ]
     ]
   }
