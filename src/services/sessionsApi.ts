@@ -1,8 +1,17 @@
-import { sessions } from "@/data/sessions";
+import { supabase } from "@/services/supabase";
 import type { TutorSession } from "@/types/tutoring";
 
-// Stage 3 replaces the array with a Supabase query. Because this already
-// returns a promise, the screens will not need to change.
 export async function fetchSessions(): Promise<TutorSession[]> {
-  return sessions;
+  const { data, error } = await supabase
+    .from("sessions")
+    .select("*")
+    .order("id");
+
+  // Supabase returns errors instead of throwing them. TanStack Query needs
+  // a thrown error to know that the request failed.
+  if (error) {
+    throw error;
+  }
+
+  return data;
 }

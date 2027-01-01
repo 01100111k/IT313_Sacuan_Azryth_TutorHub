@@ -1,7 +1,6 @@
 import { useLayoutEffect, useState } from "react";
 
 import {
-  ActivityIndicator,
   Alert,
   KeyboardAvoidingView,
   Platform,
@@ -22,6 +21,7 @@ import type { RootStackParamList } from "@/navigation/types";
 
 import FormField from "@/components/FormField";
 import PrimaryButton from "@/components/PrimaryButton";
+import StatusView from "@/components/StatusView";
 import { useSession } from "@/hooks/useSession";
 import { validateBooking } from "@/utils/validateBooking";
 import type { BookingFormErrors } from "@/utils/validateBooking";
@@ -41,7 +41,7 @@ export default function BookSessionScreen({ navigation, route }: Props) {
   const headerHeight = useHeaderHeight();
   const insets = useSafeAreaInsets();
 
-  const { session, isLoading, isError } = useSession(sessionId);
+  const { session, isLoading, isError, refetch } = useSession(sessionId);
 
   const title = session ? `Book ${session.subject}` : "Book Session";
 
@@ -51,21 +51,20 @@ export default function BookSessionScreen({ navigation, route }: Props) {
 
   if (isLoading) {
     return (
-      <View style={styles.emptyContainer}>
-        <ActivityIndicator size="large" color="#172554" />
-      </View>
+      <StatusView loading message="Loading session..." />
     );
   }
 
   if (!session) {
     return (
-      <View style={styles.emptyContainer}>
-        <Text style={styles.details}>
-          {isError
-            ? "Could not load this session."
-            : "Session not found."}
-        </Text>
-      </View>
+      <StatusView
+        message={
+          isError
+            ? "Could not load this session. Check your connection."
+            : "Session not found."
+        }
+        onRetry={isError ? refetch : undefined}
+      />
     );
   }
 
@@ -172,12 +171,5 @@ const styles = StyleSheet.create({
   footer: {
     paddingHorizontal: 16,
     paddingTop: 12,
-  },
-
-  emptyContainer: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: "#F5F7FB",
   },
 });

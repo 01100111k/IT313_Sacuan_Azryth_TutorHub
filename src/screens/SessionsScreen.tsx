@@ -2,7 +2,6 @@
 import { useCallback, useMemo } from "react";
 
 import {
-  ActivityIndicator,
   FlatList,
   Pressable,
   StyleSheet,
@@ -17,6 +16,7 @@ import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 
 import FilterChip from "@/components/FilterChip";
 import SessionCard from "@/components/SessionCard";
+import StatusView from "@/components/StatusView";
 import { useNearestFirst } from "@/hooks/useNearestFirst";
 import { useSessions } from "@/hooks/useSessions";
 import { useFilterStore } from "@/store/useFilterStore";
@@ -63,6 +63,8 @@ export default function SessionsScreen({
 
   const { sessions, isLoading, isRefetching, isError, refetch } =
     useSessions();
+
+  const showError = isError && !isLoading;
 
   const {
     position,
@@ -129,40 +131,43 @@ export default function SessionsScreen({
         keyExtractor={(item) => item.id.toString()}
         renderItem={renderSession}
         ListHeaderComponent={
-          <View style={styles.listHeader}>
-            <Text style={styles.count}>
-              {visibleSessions.length} sessions available
-            </Text>
-
-            <FilterChip
-              label={isLocating ? "Locating..." : "Nearest first"}
-              selected={position !== null}
-              onPress={toggleNearest}
-            />
-
-            {hasFilter && (
-              <Pressable
-                accessibilityRole="button"
-                onPress={clear}
-                hitSlop={12}
-              >
-                <Text style={styles.clearText}>Clear</Text>
-              </Pressable>
+          <>
+            {showError && (
+              <StatusView
+                message="Could not load the sessions. Check your connection."
+                onRetry={refetch}
+              />
             )}
-          </View>
+
+            <View style={styles.listHeader}>
+              <Text style={styles.count}>
+                {visibleSessions.length} sessions available
+              </Text>
+
+              <FilterChip
+                label={isLocating ? "Locating..." : "Nearest first"}
+                selected={position !== null}
+                onPress={toggleNearest}
+              />
+
+              {hasFilter && (
+                <Pressable
+                  accessibilityRole="button"
+                  onPress={clear}
+                  hitSlop={12}
+                >
+                  <Text style={styles.clearText}>Clear</Text>
+                </Pressable>
+              )}
+            </View>
+          </>
         }
         ListEmptyComponent={
-          <View style={styles.emptyContainer}>
-            {isLoading ? (
-              <ActivityIndicator size="large" color="#172554" />
-            ) : (
-              <Text style={styles.emptyText}>
-                {isError
-                  ? "Could not load the sessions."
-                  : "No sessions match your search."}
-              </Text>
-            )}
-          </View>
+          isLoading ? (
+            <StatusView loading message="Loading sessions..." />
+          ) : showError ? undefined : (
+            <StatusView message="No sessions match your search." />
+          )
         }
         ItemSeparatorComponent={Separator}
         refreshing={isRefetching}
@@ -248,18 +253,5 @@ const styles = StyleSheet.create({
   listContent: {
     flexGrow: 1,
     paddingBottom: 24,
-  },
-
-  emptyContainer: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-    paddingVertical: 40,
-  },
-
-  emptyText: {
-    fontSize: 15,
-    color: "#64748B",
-    textAlign: "center",
   },
 });

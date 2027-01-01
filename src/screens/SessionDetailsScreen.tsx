@@ -2,7 +2,6 @@
 import { useLayoutEffect } from "react";
 
 import {
-  ActivityIndicator,
   View,
   Text,
   ScrollView,
@@ -15,6 +14,7 @@ import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import type { RootStackParamList } from "@/navigation/types";
 
 import PrimaryButton from "@/components/PrimaryButton";
+import StatusView from "@/components/StatusView";
 import { useCheckIn } from "@/hooks/useCheckIn";
 import { useReminder } from "@/hooks/useReminder";
 import { useSession } from "@/hooks/useSession";
@@ -30,7 +30,7 @@ export default function SessionDetailsScreen({
 }: Props) {
   const { sessionId } = route.params;
 
-  const { session, isLoading, isError } = useSession(sessionId);
+  const { session, isLoading, isError, refetch } = useSession(sessionId);
   const reminder = useReminder(sessionId);
   const checkIn = useCheckIn();
 
@@ -44,27 +44,20 @@ export default function SessionDetailsScreen({
 
   if (isLoading) {
     return (
-      <View style={styles.emptyContainer}>
-        <ActivityIndicator size="large" color="#172554" />
-      </View>
+      <StatusView loading message="Loading session..." />
     );
   }
 
   if (!session) {
     return (
-      <View style={styles.emptyContainer}>
-        <Ionicons
-          name="alert-circle-outline"
-          size={48}
-          color="#64748B"
-        />
-
-        <Text style={styles.emptyText}>
-          {isError
-            ? "Could not load this session."
-            : "Session not found."}
-        </Text>
-      </View>
+      <StatusView
+        message={
+          isError
+            ? "Could not load this session. Check your connection."
+            : "Session not found."
+        }
+        onRetry={isError ? refetch : undefined}
+      />
     );
   }
 
@@ -319,18 +312,5 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: "#92400E",
     textAlign: "center",
-  },
-
-  emptyContainer: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: "#F5F7FB",
-    gap: 12,
-  },
-
-  emptyText: {
-    fontSize: 16,
-    color: "#64748B",
   },
 });
