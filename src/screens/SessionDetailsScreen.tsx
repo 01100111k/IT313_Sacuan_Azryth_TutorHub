@@ -15,6 +15,7 @@ import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import type { RootStackParamList } from "@/navigation/types";
 
 import PrimaryButton from "@/components/PrimaryButton";
+import { useReminder } from "@/hooks/useReminder";
 import { useSession } from "@/hooks/useSession";
 
 type Props = NativeStackScreenProps<
@@ -29,6 +30,7 @@ export default function SessionDetailsScreen({
   const { sessionId } = route.params;
 
   const { session, isLoading, isError } = useSession(sessionId);
+  const reminder = useReminder(sessionId);
 
   const subject = session?.subject;
 
@@ -192,6 +194,12 @@ export default function SessionDetailsScreen({
         onPress={() =>
           navigation.navigate("BookSession", { sessionId })
         }
+      />
+
+      <PrimaryButton
+        title={reminder.isSet ? "Cancel reminder" : "Remind me"}
+        onPress={() => reminder.toggle(session)}
+        disabled={reminder.isPending}
       />
     </ScrollView>
   );
