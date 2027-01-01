@@ -20,6 +20,16 @@
     },
     "web": {
       "favicon": "./assets/favicon.png"
-    }
+    },
+    "plugins": [
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "TutorHub uses the photo you choose as your profile picture.",
+          "cameraPermission": "TutorHub uses the camera to take your profile picture.",
+          "microphonePermission": false
+        }
+      ]
+    ]
   }
 }
