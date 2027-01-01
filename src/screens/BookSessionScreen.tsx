@@ -1,14 +1,44 @@
-import { ScrollView, StyleSheet, Text, View } from "react-native";
+import { useState } from "react";
+
+import {
+  Alert,
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
+
+import { useHeaderHeight } from "@react-navigation/elements";
+import {
+  initialWindowMetrics,
+  useSafeAreaInsets,
+} from "react-native-safe-area-context";
 
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import type { RootStackParamList } from "../navigation/types";
 
+import FormField from "../components/FormField";
+import PrimaryButton from "../components/PrimaryButton";
 import { sessions } from "../data/sessions";
+import { validateBooking } from "../utils/validateBooking";
+import type { BookingFormErrors } from "../utils/validateBooking";
 
 type Props = NativeStackScreenProps<RootStackParamList, "BookSession">;
 
-export default function BookSessionScreen({ route }: Props) {
+// An iOS modal is a sheet that starts a little below the status bar.
+const IOS_SHEET_GAP = (initialWindowMetrics?.insets.top ?? 0) + 10;
+
+export default function BookSessionScreen({ navigation, route }: Props) {
   const { sessionId } = route.params;
+
+  const [studentId, setStudentId] = useState("");
+  const [topic, setTopic] = useState("");
+  const [errors, setErrors] = useState<BookingFormErrors>({});
+
+  const headerHeight = useHeaderHeight();
+  const insets = useSafeAreaInsets();
 
   const session = sessions.find((item) => item.id === sessionId);
 
@@ -20,21 +50,74 @@ export default function BookSessionScreen({ route }: Props) {
     );
   }
 
+  const { subject, day, start_time } = session;
+
+  function handleSubmit() {
+    const nextErrors = validateBooking({ studentId, topic });
+    setErrors(nextErrors);
+
+    if (nextErrors.studentId || nextErrors.topic) {
+      return;
+    }
+
+    // Stage 4 will save the booking. For now, only confirm it.
+    Alert.alert(
+      "Form complete",
+      `${subject}, ${day} at ${start_time}. Saving bookings comes later.`,
+      [{ text: "OK", onPress: () => navigation.goBack() }],
+      { cancelable: false }
+    );
+  }
+
   return (
-    <ScrollView
+    <KeyboardAvoidingView
       style={styles.container}
-      contentContainerStyle={styles.content}
-      keyboardShouldPersistTaps="handled"
+      behavior="padding"
+      keyboardVerticalOffset={
+        headerHeight + (Platform.OS === "ios" ? IOS_SHEET_GAP : 0)
+      }
     >
-      <View style={styles.card}>
-        <Text style={styles.subject}>{session.subject}</Text>
-        <Text style={styles.details}>{session.tutor}</Text>
-        <Text style={styles.details}>
-          {session.day} · {session.start_time} – {session.end_time}
-        </Text>
-        <Text style={styles.details}>{session.room}</Text>
+      <ScrollView
+        contentContainerStyle={styles.content}
+        keyboardShouldPersistTaps="handled"
+      >
+        <View style={styles.card}>
+          <Text style={styles.subject}>{subject}</Text>
+          <Text style={styles.details}>{session.tutor}</Text>
+          <Text style={styles.details}>
+            {day} · {start_time} – {session.end_time}
+          </Text>
+          <Text style={styles.details}>{session.room}</Text>
+        </View>
+
+        <View>
+          <FormField
+            label="Student ID"
+            placeholder="10-digit student ID"
+            value={studentId}
+            onChangeText={setStudentId}
+            error={errors.studentId}
+            keyboardType="number-pad"
+            maxLength={10}
+          />
+
+          <FormField
+            label="What do you need help with?"
+            placeholder="For example, linked list exercises"
+            value={topic}
+            onChangeText={setTopic}
+            error={errors.topic}
+            multiline
+          />
+        </View>
+      </ScrollView>
+
+      <View
+        style={[styles.footer, { paddingBottom: insets.bottom + 12 }]}
+      >
+        <PrimaryButton title="Book session" onPress={handleSubmit} />
       </View>
-    </ScrollView>
+    </KeyboardAvoidingView>
   );
 }
 
@@ -46,7 +129,6 @@ const styles = StyleSheet.create({
 
   content: {
     padding: 16,
-    paddingBottom: 32,
     gap: 16,
   },
 
@@ -66,6 +148,11 @@ const styles = StyleSheet.create({
   details: {
     fontSize: 14,
     color: "#475569",
+  },
+
+  footer: {
+    paddingHorizontal: 16,
+    paddingTop: 12,
   },
 
   emptyContainer: {
