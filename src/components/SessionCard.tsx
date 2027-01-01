@@ -7,7 +7,7 @@ import {
   View,
 } from "react-native";
 
-import type { TutorSession } from "../types/tutoring";
+import type { TutorSession } from "@/types/tutoring";
 
 type SessionCardProps = {
   session: TutorSession;

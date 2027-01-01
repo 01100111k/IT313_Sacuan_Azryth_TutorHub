@@ -17,13 +17,13 @@ import {
 } from "react-native-safe-area-context";
 
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
-import type { RootStackParamList } from "../navigation/types";
+import type { RootStackParamList } from "@/navigation/types";
 
-import FormField from "../components/FormField";
-import PrimaryButton from "../components/PrimaryButton";
-import { sessions } from "../data/sessions";
-import { validateBooking } from "../utils/validateBooking";
-import type { BookingFormErrors } from "../utils/validateBooking";
+import FormField from "@/components/FormField";
+import PrimaryButton from "@/components/PrimaryButton";
+import { sessions } from "@/data/sessions";
+import { validateBooking } from "@/utils/validateBooking";
+import type { BookingFormErrors } from "@/utils/validateBooking";
 
 type Props = NativeStackScreenProps<RootStackParamList, "BookSession">;
 

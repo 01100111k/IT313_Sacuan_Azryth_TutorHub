@@ -23,6 +23,6 @@ export type Booking = {
     session_id: number;
     student_id: string;
     topic: string;
-    check_in: boolean;
+    checked_in: boolean;
     created_at: string;
 };

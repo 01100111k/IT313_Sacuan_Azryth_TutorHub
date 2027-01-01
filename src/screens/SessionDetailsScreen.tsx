@@ -2,7 +2,6 @@
 import {
   View,
   Text,
-  Pressable,
   ScrollView,
   StyleSheet,
 } from "react-native";
@@ -10,9 +9,10 @@ import {
 import { Ionicons } from "@expo/vector-icons";
 
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
-import type { RootStackParamList } from "../navigation/types";
+import type { RootStackParamList } from "@/navigation/types";
 
-import { sessions } from "../data/sessions";
+import PrimaryButton from "@/components/PrimaryButton";
+import { sessions } from "@/data/sessions";
 
 type Props = NativeStackScreenProps<
   RootStackParamList,
@@ -168,20 +168,12 @@ export default function SessionDetailsScreen({
         </View>
       </View>
 
-      <Pressable
-        accessibilityRole="button"
+      <PrimaryButton
+        title="Book this session"
         onPress={() =>
           navigation.navigate("BookSession", { sessionId })
         }
-        style={({ pressed }) => [
-          styles.bookButton,
-          pressed && styles.pressed,
-        ]}
-      >
-        <Text style={styles.bookButtonText}>
-          Book this session
-        </Text>
-      </Pressable>
+      />
     </ScrollView>
   );
 }
@@ -279,23 +271,6 @@ const styles = StyleSheet.create({
     fontSize: 15,
     fontWeight: "500",
     color: "#172554",
-  },
-
-  bookButton: {
-    backgroundColor: "#172554",
-    borderRadius: 12,
-    paddingVertical: 16,
-    alignItems: "center",
-  },
-
-  pressed: {
-    opacity: 0.75,
-  },
-
-  bookButtonText: {
-    fontSize: 16,
-    fontWeight: "bold",
-    color: "#FFFFFF",
   },
 
   emptyContainer: {

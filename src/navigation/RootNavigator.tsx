@@ -4,12 +4,12 @@ import { Ionicons } from "@expo/vector-icons";
 import { NavigationContainer } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 
-import TabNavigator from "./TabNavigator";
-import SessionDetailsScreen from "../screens/SessionDetailsScreen";
-import BookSessionScreen from "../screens/BookSessionScreen";
+import TabNavigator from "@/navigation/TabNavigator";
+import SessionDetailsScreen from "@/screens/SessionDetailsScreen";
+import BookSessionScreen from "@/screens/BookSessionScreen";
 
-import type { RootStackParamList } from "./types";
-import { sessions } from "../data/sessions";
+import type { RootStackParamList } from "@/navigation/types";
+import { sessions } from "@/data/sessions";
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 

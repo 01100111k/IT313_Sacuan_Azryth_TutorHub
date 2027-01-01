@@ -3,7 +3,6 @@ import { useState } from "react";
 
 import {
   FlatList,
-  Pressable,
   StyleSheet,
   Text,
   TextInput,
@@ -14,16 +13,17 @@ import type { CompositeScreenProps } from "@react-navigation/native";
 import type { BottomTabScreenProps } from "@react-navigation/bottom-tabs";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 
-import SessionCard from "../components/SessionCard";
-import { sessions } from "../data/sessions";
+import FilterChip from "@/components/FilterChip";
+import SessionCard from "@/components/SessionCard";
+import { sessions } from "@/data/sessions";
 
-import { filterSessions } from "../utils/filterSessions";
-import type { CategoryFilter } from "../utils/filterSessions";
+import { filterSessions } from "@/utils/filterSessions";
+import type { CategoryFilter } from "@/utils/filterSessions";
 
 import type {
   MainTabParamList,
   RootStackParamList,
-} from "../navigation/types";
+} from "@/navigation/types";
 
 type Props = CompositeScreenProps<
   BottomTabScreenProps<MainTabParamList, "Sessions">,
@@ -84,24 +84,12 @@ export default function SessionsScreen({
 
       <View style={styles.categories}>
         {categories.map((item) => (
-          <Pressable
+          <FilterChip
             key={item}
+            label={item}
+            selected={category === item}
             onPress={() => setCategory(item)}
-            style={[
-              styles.chip,
-              category === item && styles.activeChip,
-            ]}
-          >
-            <Text
-              style={[
-                styles.chipText,
-                category === item &&
-                  styles.activeChipText,
-              ]}
-            >
-              {item}
-            </Text>
-          </Pressable>
+          />
         ))}
       </View>
 
@@ -188,30 +176,6 @@ const styles = StyleSheet.create({
     flexWrap: "wrap",
     gap: 8,
     marginBottom: 16,
-  },
-
-  chip: {
-    backgroundColor: "#FFFFFF",
-    borderWidth: 1,
-    borderColor: "#E2E8F0",
-    paddingHorizontal: 14,
-    paddingVertical: 8,
-    borderRadius: 20,
-  },
-
-  activeChip: {
-    backgroundColor: "#2563EB",
-    borderColor: "#2563EB",
-  },
-
-  chipText: {
-    fontSize: 13,
-    fontWeight: "500",
-    color: "#475569",
-  },
-
-  activeChipText: {
-    color: "#FFFFFF",
   },
 
   count: {
