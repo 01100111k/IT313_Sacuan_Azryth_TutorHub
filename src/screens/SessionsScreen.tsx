@@ -1,4 +1,6 @@
 
+import { useCallback, useMemo } from "react";
+
 import {
   ActivityIndicator,
   FlatList,
@@ -20,6 +22,7 @@ import { useFilterStore } from "@/store/useFilterStore";
 
 import { filterSessions } from "@/utils/filterSessions";
 import type { CategoryFilter } from "@/utils/filterSessions";
+import type { TutorSession } from "@/types/tutoring";
 
 import type {
   MainTabParamList,
@@ -40,6 +43,10 @@ const categories: CategoryFilter[] = [
   "Business",
 ];
 
+function Separator() {
+  return <View style={styles.separator} />;
+}
+
 export default function SessionsScreen({
   navigation,
 }: Props) {
@@ -54,10 +61,26 @@ export default function SessionsScreen({
   const { sessions, isLoading, isRefetching, isError, refetch } =
     useSessions();
 
-  const filteredSessions = filterSessions(
-    sessions,
-    search,
-    category
+  const filteredSessions = useMemo(
+    () => filterSessions(sessions, search, category),
+    [sessions, search, category]
+  );
+
+  const openSession = useCallback(
+    (sessionId: number) =>
+      navigation.navigate("SessionDetails", { sessionId }),
+    [navigation]
+  );
+
+  const renderSession = useCallback(
+    ({ item }: { item: TutorSession }) => (
+      <SessionCard
+        session={item}
+        booked={false}
+        onPress={openSession}
+      />
+    ),
+    [openSession]
   );
 
   return (
@@ -93,17 +116,7 @@ export default function SessionsScreen({
       <FlatList
         data={filteredSessions}
         keyExtractor={(item) => item.id.toString()}
-        renderItem={({ item }) => (
-          <SessionCard
-            session={item}
-            booked={false}
-            onPress={() =>
-              navigation.navigate("SessionDetails", {
-                sessionId: item.id,
-              })
-            }
-          />
-        )}
+        renderItem={renderSession}
         ListHeaderComponent={
           <View style={styles.listHeader}>
             <Text style={styles.count}>
@@ -134,9 +147,7 @@ export default function SessionsScreen({
             )}
           </View>
         }
-        ItemSeparatorComponent={() => (
-          <View style={styles.separator} />
-        )}
+        ItemSeparatorComponent={Separator}
         refreshing={isRefetching}
         onRefresh={refetch}
         contentContainerStyle={styles.listContent}

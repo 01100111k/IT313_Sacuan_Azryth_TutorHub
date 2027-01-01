@@ -1,4 +1,6 @@
 
+import { memo } from "react";
+
 import {
   Platform,
   Pressable,
@@ -12,17 +14,17 @@ import type { TutorSession } from "@/types/tutoring";
 type SessionCardProps = {
   session: TutorSession;
   booked: boolean;
-  onPress: () => void;
+  onPress: (sessionId: number) => void;
 };
 
-export default function SessionCard({
+function SessionCard({
   session,
   booked,
   onPress,
 }: SessionCardProps) {
   return (
     <Pressable
-      onPress={onPress}
+      onPress={() => onPress(session.id)}
       style={({ pressed }) => [
         styles.card,
         pressed && styles.pressed,
@@ -69,6 +71,10 @@ export default function SessionCard({
     </Pressable>
   );
 }
+
+// The list re-renders on every key press in the search box. memo skips the
+// cards whose props did not change.
+export default memo(SessionCard);
 
 const styles = StyleSheet.create({
   card: {
