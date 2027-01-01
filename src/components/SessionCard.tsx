@@ -10,16 +10,19 @@ import {
 } from "react-native";
 
 import type { TutorSession } from "@/types/tutoring";
+import { formatDistance } from "@/utils/formatDistance";
 
 type SessionCardProps = {
   session: TutorSession;
   booked: boolean;
+  distance?: number;
   onPress: (sessionId: number) => void;
 };
 
 function SessionCard({
   session,
   booked,
+  distance,
   onPress,
 }: SessionCardProps) {
   return (
@@ -64,6 +67,10 @@ function SessionCard({
       <Text style={styles.description} numberOfLines={2}>
         {session.description}
       </Text>
+
+      {distance !== undefined && (
+        <Text style={styles.distance}>{formatDistance(distance)}</Text>
+      )}
 
       {booked && (
         <Text style={styles.badge}>Booked</Text>
@@ -143,6 +150,12 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: "#64748B",
     lineHeight: 20,
+  },
+
+  distance: {
+    fontSize: 13,
+    fontWeight: "600",
+    color: "#2563EB",
   },
 
   badge: {

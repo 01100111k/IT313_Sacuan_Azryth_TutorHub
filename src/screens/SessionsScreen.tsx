@@ -17,9 +17,12 @@ import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 
 import FilterChip from "@/components/FilterChip";
 import SessionCard from "@/components/SessionCard";
+import { useNearestFirst } from "@/hooks/useNearestFirst";
 import { useSessions } from "@/hooks/useSessions";
 import { useFilterStore } from "@/store/useFilterStore";
 
+import { distanceM } from "@/utils/distance";
+import { sortByDistance } from "@/utils/sortByDistance";
 import { filterSessions } from "@/utils/filterSessions";
 import type { CategoryFilter } from "@/utils/filterSessions";
 import type { TutorSession } from "@/types/tutoring";
@@ -61,10 +64,17 @@ export default function SessionsScreen({
   const { sessions, isLoading, isRefetching, isError, refetch } =
     useSessions();
 
-  const filteredSessions = useMemo(
-    () => filterSessions(sessions, search, category),
-    [sessions, search, category]
-  );
+  const {
+    position,
+    isPending: isLocating,
+    toggle: toggleNearest,
+  } = useNearestFirst();
+
+  const visibleSessions = useMemo(() => {
+    const filtered = filterSessions(sessions, search, category);
+
+    return position ? sortByDistance(filtered, position) : filtered;
+  }, [sessions, search, category, position]);
 
   const openSession = useCallback(
     (sessionId: number) =>
@@ -77,10 +87,11 @@ export default function SessionsScreen({
       <SessionCard
         session={item}
         booked={false}
+        distance={position ? distanceM(position, item) : undefined}
         onPress={openSession}
       />
     ),
-    [openSession]
+    [openSession, position]
   );
 
   return (
@@ -114,14 +125,20 @@ export default function SessionsScreen({
       </View>
 
       <FlatList
-        data={filteredSessions}
+        data={visibleSessions}
         keyExtractor={(item) => item.id.toString()}
         renderItem={renderSession}
         ListHeaderComponent={
           <View style={styles.listHeader}>
             <Text style={styles.count}>
-              {filteredSessions.length} sessions available
+              {visibleSessions.length} sessions available
             </Text>
+
+            <FilterChip
+              label={isLocating ? "Locating..." : "Nearest first"}
+              selected={position !== null}
+              onPress={toggleNearest}
+            />
 
             {hasFilter && (
               <Pressable
@@ -206,12 +223,13 @@ const styles = StyleSheet.create({
 
   listHeader: {
     flexDirection: "row",
-    justifyContent: "space-between",
     alignItems: "center",
+    gap: 12,
     marginBottom: 12,
   },
 
   count: {
+    flex: 1,
     fontSize: 14,
     fontWeight: "600",
     color: "#475569",
