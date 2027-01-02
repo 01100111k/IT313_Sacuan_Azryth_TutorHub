@@ -1,14 +1,31 @@
-import { Image, StyleSheet, Text, View } from "react-native";
+import { Alert, Image, ScrollView, StyleSheet, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 
 import PrimaryButton from "@/components/PrimaryButton";
+import { useAuth } from "@/context/AuthContext";
+import { useSignOut } from "@/hooks/useAuthActions";
 import { useProfilePhoto } from "@/hooks/useProfilePhoto";
 
 export default function ProfileScreen() {
+  const { session } = useAuth();
   const { photoUri, choose, take, clear } = useProfilePhoto();
+  const signOut = useSignOut();
+
+  function handleSignOut() {
+    signOut.mutate(undefined, {
+      onError: () =>
+        Alert.alert(
+          "Could not log out",
+          "Check your connection and try again."
+        ),
+    });
+  }
 
   return (
-    <View style={styles.container}>
+    <ScrollView
+      style={styles.container}
+      contentContainerStyle={styles.content}
+    >
       <View style={styles.avatar}>
         {photoUri ? (
           <Image
@@ -23,17 +40,19 @@ export default function ProfileScreen() {
         )}
       </View>
 
-      <Text style={styles.title}>Profile</Text>
-
-      <Text style={styles.description}>
-        Your account information will appear here.
-      </Text>
+      <Text style={styles.email}>{session?.user.email}</Text>
 
       <View style={styles.actions}>
         <PrimaryButton title="Choose photo" onPress={choose} />
         <PrimaryButton title="Take photo" onPress={take} />
+        <PrimaryButton
+          title={signOut.isPending ? "Logging out..." : "Log out"}
+          variant="danger"
+          onPress={handleSignOut}
+          disabled={signOut.isPending}
+        />
       </View>
-    </View>
+    </ScrollView>
   );
 }
 
@@ -41,6 +60,9 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: "#F5F7FB",
+  },
+
+  content: {
     alignItems: "center",
     padding: 24,
   },
@@ -62,18 +84,11 @@ const styles = StyleSheet.create({
     height: "100%",
   },
 
-  title: {
-    fontSize: 24,
+  email: {
+    fontSize: 18,
     fontWeight: "bold",
     color: "#172554",
     marginTop: 16,
-  },
-
-  description: {
-    fontSize: 14,
-    color: "#64748B",
-    textAlign: "center",
-    marginTop: 8,
   },
 
   actions: {

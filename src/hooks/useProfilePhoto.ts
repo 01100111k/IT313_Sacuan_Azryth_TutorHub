@@ -1,13 +1,23 @@
 import { Alert } from "react-native";
 
+import { useAuth } from "@/context/AuthContext";
 import { choosePhoto, takePhoto } from "@/services/device";
 import type { PhotoResult } from "@/services/device";
 import { useProfileStore } from "@/store/useProfileStore";
 import { showPermissionAlert } from "@/utils/showPermissionAlert";
 
 export function useProfilePhoto() {
-  const photoUri = useProfileStore((state) => state.photoUri);
-  const setPhotoUri = useProfileStore((state) => state.setPhotoUri);
+  const { session } = useAuth();
+  const userId = session?.user.id ?? "";
+
+  const photoUri = useProfileStore(
+    (state) => state.photoUris[userId] ?? null
+  );
+  const savePhotoUri = useProfileStore((state) => state.setPhotoUri);
+
+  function setPhotoUri(uri: string | null) {
+    savePhotoUri(userId, uri);
+  }
 
   async function updatePhoto(getPhoto: () => Promise<PhotoResult>) {
     try {

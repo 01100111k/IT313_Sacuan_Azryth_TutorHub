@@ -3,18 +3,23 @@ import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 
 type ProfileState = {
-  photoUri: string | null;
-  setPhotoUri: (photoUri: string | null) => void;
+  // One photo for each user id, so accounts on one phone stay separate.
+  photoUris: Record<string, string | null>;
+  setPhotoUri: (userId: string, photoUri: string | null) => void;
 };
 
 export const useProfileStore = create<ProfileState>()(
   persist(
     (set) => ({
-      photoUri: null,
-      setPhotoUri: (photoUri) => set({ photoUri }),
+      photoUris: {},
+      setPhotoUri: (userId, photoUri) =>
+        set((state) => ({
+          photoUris: { ...state.photoUris, [userId]: photoUri },
+        })),
     }),
     {
-      name: "tutorhub:profile:v1",
+      // v2: v1 stored a single photo that every account shared.
+      name: "tutorhub:profile:v2",
       storage: createJSONStorage(() => AsyncStorage),
     }
   )

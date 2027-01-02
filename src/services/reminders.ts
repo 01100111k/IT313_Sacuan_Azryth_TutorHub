@@ -70,6 +70,10 @@ export async function cancelReminder(sessionId: number): Promise<void> {
   );
 }
 
+export async function cancelAllReminders(): Promise<void> {
+  await Notifications.cancelAllScheduledNotificationsAsync();
+}
+
 export function onReminderReceived(listener: () => void): () => void {
   const subscription =
     Notifications.addNotificationReceivedListener(listener);
