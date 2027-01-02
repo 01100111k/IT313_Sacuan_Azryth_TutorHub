@@ -216,11 +216,15 @@ export default function SessionDetailsScreen({
         <>
           <Text style={styles.bookedText}>You booked this session.</Text>
 
-          <PrimaryButton
-            title={checkIn.isPending ? "Checking location..." : "Check in"}
-            onPress={() => checkIn.checkIn(session)}
-            disabled={checkIn.isPending}
-          />
+          {booking.checked_in ? (
+            <Text style={styles.checkedIn}>Checked in</Text>
+          ) : (
+            <PrimaryButton
+              title={checkIn.isPending ? "Checking in..." : "Check in"}
+              onPress={() => checkIn.checkIn(session, booking.id)}
+              disabled={checkIn.isPending}
+            />
+          )}
 
           {checkIn.message && (
             <Text style={styles.notice}>{checkIn.message}</Text>
@@ -355,6 +359,16 @@ const styles = StyleSheet.create({
     fontWeight: "600",
     color: "#15803D",
     textAlign: "center",
+  },
+
+  checkedIn: {
+    alignSelf: "center",
+    backgroundColor: "#DCFCE7",
+    color: "#15803D",
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    borderRadius: 20,
+    fontWeight: "bold",
   },
 
   notice: {

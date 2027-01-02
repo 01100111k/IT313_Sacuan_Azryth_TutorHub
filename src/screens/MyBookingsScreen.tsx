@@ -56,7 +56,12 @@ export default function MyBookingsScreen({ navigation }: Props) {
 
   const renderItem = useCallback(
     ({ item }: { item: BookedSession }) => (
-      <SessionCard session={item.session} booked onPress={openSession} />
+      <SessionCard
+        session={item.session}
+        booked
+        checkedIn={item.booking.checked_in}
+        onPress={openSession}
+      />
     ),
     [openSession]
   );

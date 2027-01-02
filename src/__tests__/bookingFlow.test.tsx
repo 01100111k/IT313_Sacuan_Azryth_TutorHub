@@ -10,7 +10,12 @@ import {
 import { AuthProvider } from "@/context/AuthContext";
 import RootNavigator from "@/navigation/RootNavigator";
 import { onSessionChange } from "@/services/authApi";
-import { createBooking, fetchBookings } from "@/services/bookingsApi";
+import {
+  createBooking,
+  fetchBookings,
+  saveCheckIn,
+} from "@/services/bookingsApi";
+import { getPosition } from "@/services/device";
 import { fetchSessions } from "@/services/sessionsApi";
 import { makeBooking } from "@/testUtils/makeBooking";
 import { makeSession } from "@/testUtils/makeSession";
@@ -26,7 +31,9 @@ jest.mock("@/services/bookingsApi", () => ({
   createBooking: jest.fn(),
   deleteBooking: jest.fn(),
   fetchBookings: jest.fn(),
+  saveCheckIn: jest.fn(),
 }));
+jest.mock("@/services/device", () => ({ getPosition: jest.fn() }));
 jest.mock("@/services/reminders", () => ({
   cancelAllReminders: jest.fn(),
   cancelReminder: jest.fn(),
@@ -123,4 +130,32 @@ it("shows a friendly message for a second booking", async () => {
   expect(
     await screen.findByText("You already booked this session.")
   ).toBeTruthy();
+});
+
+it("refuses a check-in far away and saves one near the room", async () => {
+  jest.mocked(fetchBookings).mockResolvedValue([makeBooking()]);
+  jest.mocked(saveCheckIn).mockImplementation(async () => {
+    jest
+      .mocked(fetchBookings)
+      .mockResolvedValue([makeBooking({ checked_in: true })]);
+  });
+  jest.mocked(getPosition).mockResolvedValueOnce({
+    status: "success",
+    position: { lat: 8.4642, lng: 124.6319 },
+  });
+
+  await setSession(signedIn);
+  await fireEvent.press(await screen.findByText("Data Structures"));
+  await fireEvent.press(await screen.findByText("Check in"));
+
+  expect(await screen.findByText(/You are 1112 m away/)).toBeTruthy();
+  expect(saveCheckIn).not.toHaveBeenCalled();
+
+  jest.mocked(getPosition).mockResolvedValueOnce({
+    status: "success",
+    position: { lat: 8.4543, lng: 124.6319 },
+  });
+  await fireEvent.press(screen.getByText("Check in"));
+
+  expect(await screen.findByText("Checked in")).toBeTruthy();
 });

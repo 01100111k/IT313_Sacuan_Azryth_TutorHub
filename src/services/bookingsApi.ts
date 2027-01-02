@@ -39,3 +39,17 @@ export async function deleteBooking(bookingId: number): Promise<void> {
     throw error;
   }
 }
+
+export async function saveCheckIn(bookingId: number): Promise<void> {
+  // single() turns "no row was updated" into an error.
+  const { error } = await supabase
+    .from("bookings")
+    .update({ checked_in: true })
+    .eq("id", bookingId)
+    .select("id")
+    .single();
+
+  if (error) {
+    throw error;
+  }
+}

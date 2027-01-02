@@ -13,6 +13,8 @@ export default function ProfileScreen() {
   const signOut = useSignOut();
   const { bookings } = useBookings();
 
+  const checkedInCount = bookings.filter((item) => item.checked_in).length;
+
   function handleSignOut() {
     signOut.mutate(undefined, {
       onError: () =>
@@ -46,6 +48,7 @@ export default function ProfileScreen() {
 
       <Text style={styles.summary}>
         {bookings.length === 1 ? "1 booking" : `${bookings.length} bookings`}
+        {` · ${checkedInCount} checked in`}
       </Text>
 
       <View style={styles.actions}>

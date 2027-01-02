@@ -15,6 +15,7 @@ import { formatDistance } from "@/utils/formatDistance";
 type SessionCardProps = {
   session: TutorSession;
   booked: boolean;
+  checkedIn?: boolean;
   distance?: number;
   onPress: (sessionId: number) => void;
 };
@@ -22,6 +23,7 @@ type SessionCardProps = {
 function SessionCard({
   session,
   booked,
+  checkedIn = false,
   distance,
   onPress,
 }: SessionCardProps) {
@@ -73,7 +75,9 @@ function SessionCard({
       )}
 
       {booked && (
-        <Text style={styles.badge}>Booked</Text>
+        <Text style={styles.badge}>
+          {checkedIn ? "Checked in" : "Booked"}
+        </Text>
       )}
     </Pressable>
   );
