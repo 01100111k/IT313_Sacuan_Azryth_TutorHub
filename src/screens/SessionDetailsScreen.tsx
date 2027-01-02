@@ -2,6 +2,7 @@
 import { useLayoutEffect } from "react";
 
 import {
+  Alert,
   View,
   Text,
   ScrollView,
@@ -12,9 +13,12 @@ import { Ionicons } from "@expo/vector-icons";
 
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import type { RootStackParamList } from "@/navigation/types";
+import type { Booking } from "@/types/tutoring";
 
 import PrimaryButton from "@/components/PrimaryButton";
 import StatusView from "@/components/StatusView";
+import { useBookings } from "@/hooks/useBookings";
+import { useCancelBooking } from "@/hooks/useCancelBooking";
 import { useCheckIn } from "@/hooks/useCheckIn";
 import { useReminder } from "@/hooks/useReminder";
 import { useSession } from "@/hooks/useSession";
@@ -31,8 +35,14 @@ export default function SessionDetailsScreen({
   const { sessionId } = route.params;
 
   const { session, isLoading, isError, refetch } = useSession(sessionId);
+  const bookingsQuery = useBookings();
+  const cancelBooking = useCancelBooking();
   const reminder = useReminder(sessionId);
   const checkIn = useCheckIn();
+
+  const booking = bookingsQuery.bookings.find(
+    (item) => item.session_id === sessionId
+  );
 
   const subject = session?.subject;
 
@@ -41,6 +51,24 @@ export default function SessionDetailsScreen({
       navigation.setOptions({ title: subject });
     }
   }, [navigation, subject]);
+
+  function confirmCancel(bookingToCancel: Booking) {
+    Alert.alert("Cancel booking?", "You will lose your place.", [
+      { text: "Keep booking", style: "cancel" },
+      {
+        text: "Cancel booking",
+        style: "destructive",
+        onPress: () =>
+          cancelBooking.mutate(bookingToCancel, {
+            onError: () =>
+              Alert.alert(
+                "Booking not canceled",
+                "Check your connection and try again."
+              ),
+          }),
+      },
+    ]);
+  }
 
   if (isLoading) {
     return (
@@ -184,27 +212,44 @@ export default function SessionDetailsScreen({
         </View>
       </View>
 
-      <PrimaryButton
-        title="Book this session"
-        onPress={() =>
-          navigation.navigate("BookSession", { sessionId })
-        }
-      />
+      {booking ? (
+        <>
+          <Text style={styles.bookedText}>You booked this session.</Text>
 
-      <PrimaryButton
-        title={reminder.isSet ? "Cancel reminder" : "Remind me"}
-        onPress={() => reminder.toggle(session)}
-        disabled={reminder.isPending}
-      />
+          <PrimaryButton
+            title={checkIn.isPending ? "Checking location..." : "Check in"}
+            onPress={() => checkIn.checkIn(session)}
+            disabled={checkIn.isPending}
+          />
 
-      <PrimaryButton
-        title={checkIn.isPending ? "Checking location..." : "Check in"}
-        onPress={() => checkIn.checkIn(session)}
-        disabled={checkIn.isPending}
-      />
+          {checkIn.message && (
+            <Text style={styles.notice}>{checkIn.message}</Text>
+          )}
 
-      {checkIn.message && (
-        <Text style={styles.notice}>{checkIn.message}</Text>
+          <PrimaryButton
+            title={reminder.isSet ? "Cancel reminder" : "Remind me"}
+            variant="secondary"
+            onPress={() => reminder.toggle(session)}
+            disabled={reminder.isPending}
+          />
+
+          <PrimaryButton
+            title={
+              cancelBooking.isPending ? "Canceling..." : "Cancel booking"
+            }
+            variant="danger"
+            onPress={() => confirmCancel(booking)}
+            disabled={cancelBooking.isPending}
+          />
+        </>
+      ) : (
+        <PrimaryButton
+          title="Book this session"
+          onPress={() =>
+            navigation.navigate("BookSession", { sessionId })
+          }
+          disabled={bookingsQuery.isLoading}
+        />
       )}
     </ScrollView>
   );
@@ -303,6 +348,13 @@ const styles = StyleSheet.create({
     fontSize: 15,
     fontWeight: "500",
     color: "#172554",
+  },
+
+  bookedText: {
+    fontSize: 15,
+    fontWeight: "600",
+    color: "#15803D",
+    textAlign: "center",
   },
 
   notice: {

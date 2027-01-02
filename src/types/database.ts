@@ -1,7 +1,7 @@
-import type { TutorSession } from "@/types/tutoring";
+import type { Booking, TutorSession } from "@/types/tutoring";
 
-// Tells the Supabase client which tables and columns exist. The app only
-// reads sessions, so nothing can be inserted or updated.
+// Tells the Supabase client which tables and columns exist, and which
+// values the app may send. The database fills in everything else.
 export type Database = {
   public: {
     Tables: {
@@ -9,6 +9,12 @@ export type Database = {
         Row: TutorSession;
         Insert: never;
         Update: never;
+        Relationships: [];
+      };
+      bookings: {
+        Row: Booking;
+        Insert: Pick<Booking, "session_id" | "student_id" | "topic">;
+        Update: Pick<Booking, "checked_in">;
         Relationships: [];
       };
     };

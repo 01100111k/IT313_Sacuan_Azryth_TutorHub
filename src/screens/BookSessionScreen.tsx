@@ -1,7 +1,6 @@
 import { useLayoutEffect, useState } from "react";
 
 import {
-  Alert,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
@@ -20,9 +19,12 @@ import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import type { RootStackParamList } from "@/navigation/types";
 
 import FormField from "@/components/FormField";
+import FormMessage from "@/components/FormMessage";
 import PrimaryButton from "@/components/PrimaryButton";
 import StatusView from "@/components/StatusView";
+import { useBookSession } from "@/hooks/useBookSession";
 import { useSession } from "@/hooks/useSession";
+import { getBookingErrorMessage } from "@/utils/getBookingErrorMessage";
 import { validateBooking } from "@/utils/validateBooking";
 import type { BookingFormErrors } from "@/utils/validateBooking";
 
@@ -42,6 +44,7 @@ export default function BookSessionScreen({ navigation, route }: Props) {
   const insets = useSafeAreaInsets();
 
   const { session, isLoading, isError, refetch } = useSession(sessionId);
+  const bookSession = useBookSession();
 
   const title = session ? `Book ${session.subject}` : "Book Session";
 
@@ -78,12 +81,13 @@ export default function BookSessionScreen({ navigation, route }: Props) {
       return;
     }
 
-    // Stage 4 will save the booking. For now, only confirm it.
-    Alert.alert(
-      "Form complete",
-      `${subject}, ${day} at ${start_time}. Saving bookings comes later.`,
-      [{ text: "OK", onPress: () => navigation.goBack() }],
-      { cancelable: false }
+    bookSession.mutate(
+      {
+        session_id: sessionId,
+        student_id: studentId.trim(),
+        topic: topic.trim(),
+      },
+      { onSuccess: () => navigation.goBack() }
     );
   }
 
@@ -133,7 +137,18 @@ export default function BookSessionScreen({ navigation, route }: Props) {
       <View
         style={[styles.footer, { paddingBottom: insets.bottom + 12 }]}
       >
-        <PrimaryButton title="Book session" onPress={handleSubmit} />
+        {bookSession.isError && (
+          <FormMessage
+            tone="error"
+            message={getBookingErrorMessage(bookSession.error)}
+          />
+        )}
+
+        <PrimaryButton
+          title={bookSession.isPending ? "Booking..." : "Book session"}
+          onPress={handleSubmit}
+          disabled={bookSession.isPending}
+        />
       </View>
     </KeyboardAvoidingView>
   );

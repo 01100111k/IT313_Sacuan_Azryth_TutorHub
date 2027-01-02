@@ -56,3 +56,32 @@ values
    'Logic, sets, and proofs with step-by-step solutions.'),
   ('Database Systems', 'Ivan Garcia, BSIT 4', 'Programming', 'Sat', '08:00', '10:00', 'ICT Building, Lab 3', 8.4542, 124.6319, 7, '#DC2626',
    'ER diagrams, normalization, and SQL queries for your project.');
+
+-- ---------------------------------------------------------------------------
+-- Booking policies (F17). If the tables above already exist, run only the SQL
+-- from here to the end.
+-- ---------------------------------------------------------------------------
+
+-- Only signed-in users can reach bookings, and checked_in is the only column
+-- the app may change after a booking is made.
+revoke all on bookings from anon, authenticated;
+grant select, insert, delete on bookings to authenticated;
+grant update (checked_in) on bookings to authenticated;
+
+-- "using" checks rows that already exist. "with check" checks the new values.
+create policy "Students read their own bookings" on bookings
+  for select to authenticated
+  using (user_id = (select auth.uid()));
+
+create policy "Students add their own bookings" on bookings
+  for insert to authenticated
+  with check (user_id = (select auth.uid()));
+
+create policy "Students update their own bookings" on bookings
+  for update to authenticated
+  using (user_id = (select auth.uid()))
+  with check (user_id = (select auth.uid()));
+
+create policy "Students cancel their own bookings" on bookings
+  for delete to authenticated
+  using (user_id = (select auth.uid()));

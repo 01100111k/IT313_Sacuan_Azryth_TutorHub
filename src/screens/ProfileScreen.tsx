@@ -4,12 +4,14 @@ import { Ionicons } from "@expo/vector-icons";
 import PrimaryButton from "@/components/PrimaryButton";
 import { useAuth } from "@/context/AuthContext";
 import { useSignOut } from "@/hooks/useAuthActions";
+import { useBookings } from "@/hooks/useBookings";
 import { useProfilePhoto } from "@/hooks/useProfilePhoto";
 
 export default function ProfileScreen() {
   const { session } = useAuth();
   const { photoUri, choose, take, clear } = useProfilePhoto();
   const signOut = useSignOut();
+  const { bookings } = useBookings();
 
   function handleSignOut() {
     signOut.mutate(undefined, {
@@ -41,6 +43,10 @@ export default function ProfileScreen() {
       </View>
 
       <Text style={styles.email}>{session?.user.email}</Text>
+
+      <Text style={styles.summary}>
+        {bookings.length === 1 ? "1 booking" : `${bookings.length} bookings`}
+      </Text>
 
       <View style={styles.actions}>
         <PrimaryButton title="Choose photo" onPress={choose} />
@@ -89,6 +95,12 @@ const styles = StyleSheet.create({
     fontWeight: "bold",
     color: "#172554",
     marginTop: 16,
+  },
+
+  summary: {
+    fontSize: 14,
+    color: "#64748B",
+    marginTop: 4,
   },
 
   actions: {

@@ -17,6 +17,7 @@ import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import FilterChip from "@/components/FilterChip";
 import SessionCard from "@/components/SessionCard";
 import StatusView from "@/components/StatusView";
+import { useBookings } from "@/hooks/useBookings";
 import { useNearestFirst } from "@/hooks/useNearestFirst";
 import { useSessions } from "@/hooks/useSessions";
 import { useFilterStore } from "@/store/useFilterStore";
@@ -66,6 +67,13 @@ export default function SessionsScreen({
 
   const showError = isError && !isLoading;
 
+  const { bookings } = useBookings();
+
+  const bookedIds = useMemo(
+    () => new Set(bookings.map((booking) => booking.session_id)),
+    [bookings]
+  );
+
   const {
     position,
     isPending: isLocating,
@@ -88,12 +96,12 @@ export default function SessionsScreen({
     ({ item }: { item: TutorSession }) => (
       <SessionCard
         session={item}
-        booked={false}
+        booked={bookedIds.has(item.id)}
         distance={position ? distanceM(position, item) : undefined}
         onPress={openSession}
       />
     ),
-    [openSession, position]
+    [bookedIds, openSession, position]
   );
 
   return (

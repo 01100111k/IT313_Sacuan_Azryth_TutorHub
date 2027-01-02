@@ -1,0 +1,126 @@
+import type { Session } from "@supabase/supabase-js";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+} from "@testing-library/react-native";
+
+import { AuthProvider } from "@/context/AuthContext";
+import RootNavigator from "@/navigation/RootNavigator";
+import { onSessionChange } from "@/services/authApi";
+import { createBooking, fetchBookings } from "@/services/bookingsApi";
+import { fetchSessions } from "@/services/sessionsApi";
+import { makeBooking } from "@/testUtils/makeBooking";
+import { makeSession } from "@/testUtils/makeSession";
+
+jest.mock("@/services/authApi", () => ({
+  onSessionChange: jest.fn(),
+  signIn: jest.fn(),
+  signOut: jest.fn(),
+  signUp: jest.fn(),
+}));
+jest.mock("@/services/sessionsApi", () => ({ fetchSessions: jest.fn() }));
+jest.mock("@/services/bookingsApi", () => ({
+  createBooking: jest.fn(),
+  deleteBooking: jest.fn(),
+  fetchBookings: jest.fn(),
+}));
+jest.mock("@/services/reminders", () => ({
+  cancelAllReminders: jest.fn(),
+  cancelReminder: jest.fn(),
+  isReminderSet: jest.fn().mockResolvedValue(false),
+  onReminderReceived: jest.fn(() => () => undefined),
+  scheduleReminder: jest.fn(),
+}));
+
+const signedIn = {
+  user: { id: "user-1", email: "ana@example.com" },
+} as Session;
+
+let changeSession: (session: Session | null) => void;
+
+beforeEach(async () => {
+  jest.mocked(onSessionChange).mockImplementation((listener) => {
+    changeSession = listener;
+    return () => undefined;
+  });
+  jest.mocked(fetchSessions).mockResolvedValue([makeSession({ id: 1 })]);
+  jest.mocked(fetchBookings).mockResolvedValue([]);
+  jest.mocked(createBooking).mockReset();
+
+  await render(
+    <QueryClientProvider
+      client={
+        new QueryClient({
+          defaultOptions: {
+            queries: { retry: false, gcTime: Infinity },
+            mutations: { gcTime: Infinity },
+          },
+        })
+      }
+    >
+      <AuthProvider>
+        <RootNavigator />
+      </AuthProvider>
+    </QueryClientProvider>
+  );
+});
+
+async function setSession(session: Session | null) {
+  await act(async () => changeSession(session));
+}
+
+it("shows Splash, then follows the session", async () => {
+  expect(screen.getByLabelText("TutorHub is loading")).toBeTruthy();
+
+  await setSession(null);
+  expect(await screen.findByText("Log in")).toBeTruthy();
+
+  await setSession(signedIn);
+  expect(await screen.findByText("Data Structures")).toBeTruthy();
+
+  await setSession(null);
+  expect(await screen.findByText("Log in")).toBeTruthy();
+});
+
+async function submitBooking() {
+  await setSession(signedIn);
+  await fireEvent.press(await screen.findByText("Data Structures"));
+  await fireEvent.press(await screen.findByText("Book this session"));
+  await fireEvent.changeText(
+    await screen.findByPlaceholderText("10-digit student ID"),
+    "2023301234"
+  );
+  await fireEvent.changeText(
+    screen.getByPlaceholderText("For example, linked list exercises"),
+    "Linked lists"
+  );
+  await fireEvent.press(screen.getByText("Book session"));
+}
+
+it("books a session and updates the details screen", async () => {
+  jest.mocked(createBooking).mockImplementation(async () => {
+    jest.mocked(fetchBookings).mockResolvedValue([makeBooking()]);
+  });
+
+  await submitBooking();
+
+  expect(await screen.findByText("You booked this session.")).toBeTruthy();
+  expect(jest.mocked(createBooking).mock.calls[0][0]).toEqual({
+    session_id: 1,
+    student_id: "2023301234",
+    topic: "Linked lists",
+  });
+});
+
+it("shows a friendly message for a second booking", async () => {
+  jest.mocked(createBooking).mockRejectedValue({ code: "23505" });
+
+  await submitBooking();
+
+  expect(
+    await screen.findByText("You already booked this session.")
+  ).toBeTruthy();
+});

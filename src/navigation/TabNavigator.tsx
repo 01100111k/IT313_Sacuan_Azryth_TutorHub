@@ -2,6 +2,7 @@
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import { Ionicons } from "@expo/vector-icons";
 
+import { useBookings } from "@/hooks/useBookings";
 import SessionsScreen from "@/screens/SessionsScreen";
 import MyBookingsScreen from "@/screens/MyBookingsScreen";
 import ProfileScreen from "@/screens/ProfileScreen";
@@ -11,6 +12,8 @@ import type { MainTabParamList } from "@/navigation/types";
 const Tab = createBottomTabNavigator<MainTabParamList>();
 
 export default function TabNavigator() {
+  const { bookings } = useBookings();
+
   return (
     <Tab.Navigator
       initialRouteName="Sessions"
@@ -55,6 +58,8 @@ export default function TabNavigator() {
         component={MyBookingsScreen}
         options={{
           title: "My Bookings",
+          // undefined hides the badge when there are no bookings.
+          tabBarBadge: bookings.length || undefined,
           tabBarIcon: ({ color, size }) => (
             <Ionicons
               name="calendar-outline"
