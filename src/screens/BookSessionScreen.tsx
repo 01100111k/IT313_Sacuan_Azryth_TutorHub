@@ -18,13 +18,18 @@ import {
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import type { RootStackParamList } from "@/navigation/types";
 
+import ConflictWarning from "@/components/ConflictWarning";
 import FormField from "@/components/FormField";
 import FormMessage from "@/components/FormMessage";
 import PrimaryButton from "@/components/PrimaryButton";
 import StatusView from "@/components/StatusView";
+import { useBookings } from "@/hooks/useBookings";
 import { useBookSession } from "@/hooks/useBookSession";
 import { useSession } from "@/hooks/useSession";
+import { useSessions } from "@/hooks/useSessions";
+import { getBookedSessions } from "@/utils/getBookedSessions";
 import { getBookingErrorMessage } from "@/utils/getBookingErrorMessage";
+import { hasConflict } from "@/utils/hasConflict";
 import { validateBooking } from "@/utils/validateBooking";
 import type { BookingFormErrors } from "@/utils/validateBooking";
 
@@ -44,6 +49,8 @@ export default function BookSessionScreen({ navigation, route }: Props) {
   const insets = useSafeAreaInsets();
 
   const { session, isLoading, isError, refetch } = useSession(sessionId);
+  const { sessions } = useSessions();
+  const { bookings, isLoading: bookingsLoading } = useBookings();
   const bookSession = useBookSession();
 
   const title = session ? `Book ${session.subject}` : "Book Session";
@@ -72,6 +79,12 @@ export default function BookSessionScreen({ navigation, route }: Props) {
   }
 
   const { subject, day, start_time } = session;
+
+  const conflict = hasConflict(
+    session,
+    getBookedSessions(sessions, bookings)
+  );
+  const submitTitle = conflict ? "Book anyway" : "Book session";
 
   function handleSubmit() {
     const nextErrors = validateBooking({ studentId, topic });
@@ -103,6 +116,8 @@ export default function BookSessionScreen({ navigation, route }: Props) {
         contentContainerStyle={styles.content}
         keyboardShouldPersistTaps="handled"
       >
+        {conflict && <ConflictWarning conflict={conflict} />}
+
         <View style={styles.card}>
           <Text style={styles.subject}>{subject}</Text>
           <Text style={styles.details}>{session.tutor}</Text>
@@ -145,9 +160,10 @@ export default function BookSessionScreen({ navigation, route }: Props) {
         )}
 
         <PrimaryButton
-          title={bookSession.isPending ? "Booking..." : "Book session"}
+          title={bookSession.isPending ? "Booking..." : submitTitle}
           onPress={handleSubmit}
-          disabled={bookSession.isPending}
+          // Wait for the bookings, so no conflict is missed.
+          disabled={bookSession.isPending || bookingsLoading}
         />
       </View>
     </KeyboardAvoidingView>

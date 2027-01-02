@@ -16,6 +16,7 @@ type SessionCardProps = {
   session: TutorSession;
   booked: boolean;
   checkedIn?: boolean;
+  conflict?: boolean;
   distance?: number;
   onPress: (sessionId: number) => void;
 };
@@ -24,6 +25,7 @@ function SessionCard({
   session,
   booked,
   checkedIn = false,
+  conflict = false,
   distance,
   onPress,
 }: SessionCardProps) {
@@ -78,6 +80,10 @@ function SessionCard({
         <Text style={styles.badge}>
           {checkedIn ? "Checked in" : "Booked"}
         </Text>
+      )}
+
+      {conflict && (
+        <Text style={[styles.badge, styles.conflict]}>Conflict</Text>
       )}
     </Pressable>
   );
@@ -170,5 +176,10 @@ const styles = StyleSheet.create({
     paddingVertical: 5,
     borderRadius: 8,
     fontWeight: "600",
+  },
+
+  conflict: {
+    backgroundColor: "#FEF3C7",
+    color: "#92400E",
   },
 });

@@ -159,3 +159,30 @@ it("refuses a check-in far away and saves one near the room", async () => {
 
   expect(await screen.findByText("Checked in")).toBeTruthy();
 });
+
+it("warns about a conflict on the list and the form", async () => {
+  jest.mocked(fetchSessions).mockResolvedValue([
+    makeSession({ id: 1 }),
+    makeSession({
+      id: 2,
+      subject: "Calculus 1",
+      start_time: "15:30",
+      end_time: "17:00",
+    }),
+    makeSession({ id: 3, subject: "Web Development", day: "Tue" }),
+  ]);
+  jest.mocked(fetchBookings).mockResolvedValue([makeBooking()]);
+
+  await setSession(signedIn);
+  expect(await screen.findAllByText("Conflict")).toHaveLength(1);
+
+  await fireEvent.press(screen.getByText("Calculus 1"));
+  await fireEvent.press(await screen.findByText("Book this session"));
+
+  expect(
+    await screen.findByText(
+      "You already booked Data Structures on Mon 15:00 – 16:30."
+    )
+  ).toBeTruthy();
+  expect(screen.getByText("Book anyway")).toBeTruthy();
+});

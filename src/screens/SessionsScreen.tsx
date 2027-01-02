@@ -23,6 +23,8 @@ import { useSessions } from "@/hooks/useSessions";
 import { useFilterStore } from "@/store/useFilterStore";
 
 import { distanceM } from "@/utils/distance";
+import { getBookedSessions } from "@/utils/getBookedSessions";
+import { hasConflict } from "@/utils/hasConflict";
 import { sortByDistance } from "@/utils/sortByDistance";
 import { filterSessions } from "@/utils/filterSessions";
 import type { CategoryFilter } from "@/utils/filterSessions";
@@ -74,6 +76,21 @@ export default function SessionsScreen({
     [bookings]
   );
 
+  // Sessions the student has not booked, but that overlap one they have.
+  const conflictIds = useMemo(() => {
+    const bookedSessions = getBookedSessions(sessions, bookings);
+
+    return new Set(
+      sessions
+        .filter(
+          (session) =>
+            !bookedIds.has(session.id) &&
+            hasConflict(session, bookedSessions) !== null
+        )
+        .map((session) => session.id)
+    );
+  }, [sessions, bookings, bookedIds]);
+
   const {
     position,
     isPending: isLocating,
@@ -97,11 +114,12 @@ export default function SessionsScreen({
       <SessionCard
         session={item}
         booked={bookedIds.has(item.id)}
+        conflict={conflictIds.has(item.id)}
         distance={position ? distanceM(position, item) : undefined}
         onPress={openSession}
       />
     ),
-    [bookedIds, openSession, position]
+    [bookedIds, conflictIds, openSession, position]
   );
 
   return (
