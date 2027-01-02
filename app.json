@@ -16,7 +16,11 @@
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "com.sacuan.tutorhub"
+      "package": "com.sacuan.tutorhub",
+      "permissions": [
+        "android.permission.ACCESS_COARSE_LOCATION",
+        "android.permission.ACCESS_FINE_LOCATION"
+      ]
     },
     "web": {
       "favicon": "./assets/favicon.png"
@@ -56,6 +60,12 @@
         }
       ],
       "expo-font"
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "d1b4c675-4bb5-4bef-b8b4-20170a51b566"
+      }
+    },
+    "owner": "nerick69"
   }
 }
